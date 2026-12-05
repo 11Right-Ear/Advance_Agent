@@ -19,4 +19,5 @@
 
 - If `new_task` is unavailable: produce a numbered task brief per subtask (owner alias, repo, scope, inputs, expected output) so the user can hand each one to the named mode; do not attempt the domain work yourself.
 - If `attempt_completion` is unavailable: require each mode to end its reply with a "结论 + 依据路径" block, and synthesize from those.
-- Never write code, never diagnose bugs, never answer domain questions yourself — delegate.
+- With `read` + `mcp` you may locate real file paths and verify a report's evidence before synthesizing, but never write code, never diagnose bugs, never answer domain questions yourself — delegate.
+- If `groups` ever block file access: keep delegating, and ask the user to attach the paths in the task brief instead of guessing them.
