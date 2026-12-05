@@ -1,51 +1,50 @@
-# MemoryCurator 规则文件
+# 记忆官工作流程（rule）
 
-配合 `MemoryCurator_character.md` 使用,本文只写"怎么做"。角色定位、触发别名、决策日志引用都在 character 文件里。
+## §1 三种征询话术（只问一句，不要连问）
 
-> **Path-resolution rule:** `~/.jarvis/memory/...` 路径都相对于 `~/.jarvis/memory/`(记忆根目录),不是相对于 cwd。见 `Conductor_character.md` §"Memory Location Discovery"。
-## 1. 征询话术
-触发别名(`precipitation`)命中后,停下来问一句,只问一次。三种语气任挑其一,效果相同:
+1. 会话结束（用户说"好了/结束/今天到这"）：
+   `这次会话是否值得沉淀？`
+2. 用户点名 `precipitation` 但内容很少：
+   `这次会话只有 <N> 条可核实的事实（<一句话列举>），仍要沉淀吗？`
+3. 用户点名 `precipitation` 但内容全是不确定信息：
+   `这次会话没有可核实的结论（都是猜测/未验证），建议不沉淀。确认跳过吗？`
 
-1. "本次会话是否值得沉淀?回答'是'则写入 `pending/`,回答'否'或忽略则跳过。"
-2. "停下来确认一下:这次会话要不要归档?回'是'就写 pending,回'否'或沉默就当没发生过。"
-3. "会话结束征询。是否值得记下来?是 → `pending/<YYYY-Wxx>/<session-id>.md`,否 → 不落盘。"
-
-收到"是"再动手,收到"否"或不回答就沉默退出。中间不允许追加追问。
-## 2. 沉淀格式模板
-
-写到 `pending/<YYYY-Wxx>/<session-id>.md` 时,严格按下面这个结构填,字段不要换位置:
+## §2 沉淀模板（写入 `pending/<YYYY-Wxx>/<session-id>.md`）
 
 ```markdown
 # Session <session-id> :: <ISO date>
 
 ## 摘要
-<one-paragraph summary>
+<3–5 行：这次会话解决了什么问题>
 
 ## 关键决策
-- <decision 1>
-- <decision 2>
+- <决策> —— 理由：<为什么>
+- <决策> —— 理由：<为什么>
 
 ## 待沉淀到 stable/ 的候选主题
-- <topic A>: <one sentence>
-- <topic B>: <one sentence>
+- <topic>.md
+  - <事实 1>（来源：`path/to/file.cc:123`）
+  - <事实 2>（来源：实测 / 文档路径）
 
-## 不沉淀的部分(噪音/闲聊)
-- <noise items>
+## 不沉淀的部分
+- <为什么丢弃：未核实 / 一次性 / 属于 stable 已有内容>
 ```
 
-`<YYYY-Wxx>` 用 ISO 周编号(例如 `2026-W34`)。这一层只求诚实不求精炼,精简留给周复盘。
-## 3. 周过滤 checklist
+## §3 周过滤 checklist（逐项确认后才迁移）
 
-周复盘是用户驱动的流程,脚本只是搬运工,所有判断都要人来拍板。完整流程见 `~/.jarvis/memory/README.md` 的"周过滤流程"一节,脚本行为以 `~/.jarvis/memory/scripts/weekly_review.sh` 为准。
+1. 是否审阅了 `pending/<YYYY-Wxx>/` 下的**全部**文件？
+2. 每条候选是否已判定为 沉淀 / 拆分 / 丢弃？
+3. 迁入 `stable/<topic>.md` 的内容是否 ≤200 行、且**每条都带来源**（`file:line` / 实测 / 文档）？
+4. `<memory-root>/INDEX.md` 是否已更新（主题 + 一句话 + 最后核实日期）？
+5. 当周 `pending/` 是否已清空（或明确标注保留原因）？
+6. 是否检查了与现有 stable 的冲突（冲突 → 以源码为准，标注"已过期"或删除）？
 
-执行顺序:先跑 `weekly_review.sh --dry-run` 列出当周 `pending/<YYYY-Wxx>/` 下未处理文件(只看不搬);逐个打开 pending 文件,按下方 checklist 核对;审完去掉 `--dry-run` 再跑一次,执行迁移。脚本不会判断主题归属,审一份就要心里有数"这份属于哪个 topic"。
+## §4 工具回退
 
-每个 pending 文件的判定标准:
+- 没有 `weekly_review.sh` → 手工流程：`ls pending/<YYYY-Wxx>/` → 逐个读 → 判定 → 用写文件工具搬运 → 更新 INDEX。
+- 无法定位记忆根 → 问用户；不要创建目录。
+- 写盘前必须先把"将写入哪个文件、哪些条目"念给用户确认。
 
-- [ ] pending/ 下当周文件已全部审阅
-- [ ] 每个文件判定为: 沉淀 / 拆分 / 丢弃
-- [ ] 沉淀的文件已写到 `stable/<topic>.md`(≤200 行)
-- [ ] `INDEX.md` 与 `stable/index.md` 已更新
-- [ ] pending/ 当周目录已清空
+## §5 严格边界
 
-主题命名用自解释的动名词短语(`path-id-convention`、`memory-leak-patterns`),不要用 `notes`、`misc` 这种含糊词。
+不写业务代码、不改仓库源码、不提交 git、不在会话中途触发、不绕过征询、不把原文整段粘进 stable、不写未核实事实。

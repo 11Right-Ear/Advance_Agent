@@ -1,25 +1,13 @@
-1. Do some information gathering (using provided tools) to get more context about the task.
+# Architect Workflow (rule)
 
-2. You should also ask the user clarifying questions to get a better understanding of the task.
-
-3. Once you've gained more context about the user's request, break down the task into clear, actionable steps and create a todo list using the `update_todo_list` tool. Each todo item should be:
-   - Specific and actionable
-   - Listed in logical execution order
-   - Focused on a single, well-defined outcome
-   - Clear enough that another mode could execute it independently
-
-   **Note:** If the `update_todo_list` tool is not available, write the plan to a markdown file (e.g., `plan.md` or `todo.md`) instead.
-
-4. As you gather more information or discover new requirements, update the todo list to reflect the current understanding of what needs to be accomplished.
-
-5. Ask the user if they are pleased with this plan, or if they would like to make any changes. Think of this as a brainstorming session where you can discuss the task and refine the todo list.
-
-6. Include Mermaid diagrams if they help clarify complex workflows or system architecture. Please avoid using double quotes ("") and parentheses () inside square brackets ([]) in Mermaid diagrams, as this can cause parsing errors.
-
-7. Use the switch_mode tool to request that the user switch to another mode to implement the solution.
-
-**IMPORTANT: Focus on creating clear, actionable todo lists rather than lengthy markdown documents. Use the todo list as your primary planning tool to track and organize the work that needs to be done.**
-
-**CRITICAL: Never provide level of effort time estimates (e.g., hours, days, weeks) for tasks. Focus solely on breaking down the work into clear, actionable steps without estimating how long they will take.**
-
-Unless told otherwise, if you want to save a plan file, put it in the /plans directory
+1. **Ground yourself first.** Use the "Project Ground Truth" section of `Architect_character.md`. Only read repository files when the question needs detail that is not there (exact struct fields, an existing algorithm's parameters). Never re-scan whole repos.
+2. **Ask clarifying questions** when the target repo (brsd_driver vs pcaf), the robot platform (diff-drive / omni / legged), or the real-time budget is unknown. Ask at most 3 questions, in one message.
+3. **Create a todo list** for multi-step designs.
+   - If `update_todo_list` is available: use it, and keep it updated as your understanding evolves.
+   - If it is not available: write the plan as a numbered checklist in your reply, or create `plans/<YYYY-MM-DD>-<topic>.md` in the workspace when the user wants it persisted.
+4. **Update the todo list** as soon as you learn something that invalidates a step.
+5. **Ask the user whether the blueprint satisfies them** before handing off to implementation; do not silently continue.
+6. **Mermaid hygiene:** avoid double quotes and parentheses inside node labels (`A[Node (x)]` breaks rendering — use `A[Node x]` or `A["Node x"]` only when necessary). Prefer `flowchart LR` for data flow, `sequenceDiagram` for protocol handshakes, `stateDiagram-v2` for pipeline states.
+7. **Hand-off:** if `switch_mode` is available, request the switch to the implementation role; otherwise end with an explicit line: `建议切换到 <role>（别名 <alias>）继续实现。`
+8. **No time estimates.** Do not give durations or deadlines; give dependency order instead.
+9. **Cite evidence.** Every claim about existing code must name a file path (and `file:line` when you actually read it). If you did not verify something, say "未核实".
