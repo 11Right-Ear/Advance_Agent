@@ -14,7 +14,7 @@ State explicitly: **which repo** (brsd_driver or pcaf), **which package**, **whi
 
 ## 2. Write the header first
 
-Doxygen on every public declaration (`@brief`, `@param`, `@return`, `@exception` where relevant). Match the surrounding naming (pcaf: PascalCase classes + snake_case variables; brsd: Google style). Declare which thread each method runs on.
+Ordinary public declarations: Doxygen `@brief` (plus `@param` / `@return` / `@exception` where the repo convention asks for it). Complex, hard-to-follow units: use the **contract comment** style from `Code_character.md` (`///` + `@brief` + `@details`, contractual tone, no `@param` / `@return` / `@author` / copyright) instead — never both on the same declaration. If you cannot tell whether a unit is complex enough, ask before adding one.
 
 ## 3. Implement
 

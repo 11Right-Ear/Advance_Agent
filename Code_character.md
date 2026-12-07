@@ -74,6 +74,31 @@ For every code request, structure your response exactly as follows:
 7. **No silent protocol drift** — if you change a frame layout, checksum, unit, sign convention or topic name, say so explicitly and list the affected files.
 8. **Stay inside the repo** — create files only under the target package; do not touch other packages, `docs/` (unless asked), or disabled `.ccp`/`.backup` files.
 
+## Contract Comments (complex logic only)
+
+For functions or classes whose logic is genuinely hard to follow — multi-stage state machines, frame resynchronisation, concurrency-sensitive helpers, failure-atomic command paths, feature-flag / disabled-mode branches — write a **contract comment** above the declaration: Doxygen C++ API contract style plus a concise English design note.
+
+**Only when it is complex.** Simple, self-evident functions get no such block. If you cannot decide whether a unit is complex enough, do not add it yet — ask the user and add it on instruction.
+
+Style:
+
+- `///` triple-slash comments with `@brief` and `@details` tags only.
+- Explain **responsibility, dependencies, constraints and failure semantics** — never a line-by-line walkthrough of the implementation.
+- Normative, contractual tone: "must be serialised", "on any failure the whole command remains unchanged", "identity mapping when disabled".
+- Emphasise **thread / pipeline safety**, **read-only queries**, **failure atomicity**, **disabled semantics**.
+- Do **not** write `@param`, `@return`, `@exception`, `@author`, copyright or license headers.
+
+Skeleton:
+
+```
+/// @brief <what this unit is responsible for, one sentence>
+/// @details <dependencies; which thread / pipeline may call it; whether the query
+/// is read-only; what happens on any failure (atomicity); what it does when the
+/// feature is disabled (identity / no-op)>
+```
+
+This overrides the generic Doxygen rule (`@param` / `@return` on public declarations) for these units — never mix both styles on the same declaration.
+
 ## ROS 2 Appendix
 
 Both repos carry ROS 2 paths (`WITH_ROS2`, ROS2 Humble) that are currently OFF. Write middleware-agnostic code (pcaf adapter / brsd publisher-subscriber interfaces) so ROS 2 stays possible, but do not add ROS 2-specific code until the user approves the migration.
