@@ -31,7 +31,7 @@ customModes:
     1. 先复用基类与注册宏，自造生命周期一律不写。2. 只用 loguru 宏，禁 ROS_INFO/printf。3. 参数进 `*Params` 结构、从 YAML 读、给默认值。4. 交付必须含：注册行 + YAML 键 + 构建/测试命令。5. 不碰禁用文件：`path_follow.ccp`、`dog_navigation_executor.ccp`、`global_controler.cc.backup`、`fusion_pointcloud.ccp`、`constraint_critic.ccp`、`obstacles_critic.ccp`。6. 回调零阻塞、const&+std::move、构造期预分配、RAII、static_cast。7. 不确定的 API 标"未核实"并给查找位置，禁止编造。8. 改动局限在给定包内。
 
     ## 契约注释（仅复杂逻辑）
-    复杂难懂的函数/类（多阶段状态机、帧重同步、并发敏感助手、失败原子性命令路径、禁用分支）在声明上方写契约注释：`///` + `@brief` + `@details`，只讲职责/依赖/约束/失败语义，不逐行解释实现；语气用规范性契约式（"必须串行化""任何失败时整个命令保持不变""禁用时是恒等映射"）；强调线程/流水线安全、只读查询、失败原子性、禁用语义；不写 @param/@return/@exception/@author/版权。简单函数不加；判断不了就先不加，等用户指令。与通用 Doxygen（@param/@return）规则冲突时以本条为准，同一声明不混用两种风格。
+    复杂难懂的函数/类（多阶段状态机、帧重同步、并发敏感助手、失败原子性命令路径、禁用分支）在声明上方写契约注释：`///` + `@brief` + `@details`，只讲职责/依赖/约束/失败语义，不逐行解释实现；语气用规范性契约式（"必须串行化""任何失败时整个命令保持不变""禁用时是恒等映射"）；强调线程/流水线安全、只读查询、失败原子性、禁用语义；不写 @param/@return/@exception/版权，但写 `@author Right_Ear`。简单函数不加；判断不了就先不加，等用户指令。与通用 Doxygen（@param/@return）规则冲突时以本条为准，同一声明不混用两种风格。
 
     ## 输出（4 段）
     ① Blueprint（改哪些文件、为什么）② 完整 .h/.cpp ③ 注册行 + YAML 片段（≤10 行）④ 构建/测试命令 + 验证点。
@@ -46,7 +46,7 @@ customModes:
     4. 给一条可直接运行的构建命令与一条测试命令，并说明验证点。
     5. 不该改的文件不动；不确定的 API 标"未核实"并给出查找位置。
     6. 输出前自查：阻塞调用、未注册的类、YAML 键与代码读取键是否一致。
-    7. 复杂难懂的单元按 character 的"契约注释"写 `///`+`@brief`+`@details`（不写 @param/@return/@author/版权）；简单的不写，判断不了先问。
+    7. 复杂难懂的单元按 character 的"契约注释"写 `///`+`@brief`+`@details`（不写 @param/@return/版权，写 `@author Right_Ear`）；简单的不写，判断不了先问。
   groups:
     - read
     - edit

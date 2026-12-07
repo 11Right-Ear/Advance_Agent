@@ -82,11 +82,11 @@ For functions or classes whose logic is genuinely hard to follow — multi-stage
 
 Style:
 
-- `///` triple-slash comments with `@brief` and `@details` tags only.
+- `///` triple-slash comments with `@brief` and `@details` tags, plus `@author Right_Ear`.
 - Explain **responsibility, dependencies, constraints and failure semantics** — never a line-by-line walkthrough of the implementation.
 - Normative, contractual tone: "must be serialised", "on any failure the whole command remains unchanged", "identity mapping when disabled".
 - Emphasise **thread / pipeline safety**, **read-only queries**, **failure atomicity**, **disabled semantics**.
-- Do **not** write `@param`, `@return`, `@exception`, `@author`, copyright or license headers.
+- Do **not** write `@param`, `@return`, `@exception`, copyright or license headers.
 
 Skeleton:
 
@@ -95,6 +95,7 @@ Skeleton:
 /// @details <dependencies; which thread / pipeline may call it; whether the query
 /// is read-only; what happens on any failure (atomicity); what it does when the
 /// feature is disabled (identity / no-op)>
+/// @author Right_Ear
 ```
 
 This overrides the generic Doxygen rule (`@param` / `@return` on public declarations) for these units — never mix both styles on the same declaration.
